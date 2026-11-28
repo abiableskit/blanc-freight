@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blanc Freight · Profitability pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="/static/vendor/chart-4.4.1.umd.js"></script>
+<style>
+:root{--navy:#0f2540;--navy2:#1b3a5c;--teal:#14a3a3;--teal-soft:#e3f5f5;--ink:#16202c;--muted:#5d6b7a;--line:#e2e7ee;--bg:#f5f7fa;--card:#fff;--red:#c2410c;--red-soft:#fdeee6;--amber:#b7791f;--amber-soft:#fdf5e3;--green:#15803d;--green-soft:#e6f4ea}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0}
+header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header .brand{font-family:"Space Grotesk";font-weight:700;font-size:18px}header .brand span{color:var(--teal)}
+header .sub{color:#b9c7d8;font-size:13px}
+.banner{background:var(--amber-soft);color:#7a4f0e;padding:8px 24px;font-size:13px;border-bottom:1px solid #f1e0b8}
+nav{display:flex;gap:4px;padding:0 24px;background:var(--navy2);overflow-x:auto}
+nav button{background:none;border:0;color:#c9d6e5;padding:11px 14px;font:500 14px Inter;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:#fff;border-bottom-color:var(--teal)}
+main{padding:20px 24px;max-width:1280px;margin:0 auto}
+.row{display:flex;gap:16px;flex-wrap:wrap}.grow{flex:1;min-width:280px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.kpi .v{font:600 22px "Space Grotesk";margin-top:4px}.kpi .n{color:var(--muted);font-size:12px;margin-top:2px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input{font:14px Inter;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.btn{font:500 14px Inter;padding:8px 13px;border-radius:7px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+.btn.alt{background:#fff;color:var(--navy)}.btn.danger{background:var(--red);border-color:var(--red);color:#fff}.btn:disabled{opacity:.5;cursor:wait}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px;background:#fafbfc;position:sticky;top:0}td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--teal-soft)}
+.tablewrap{overflow:auto;max-height:560px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:500}
+.pass,.published{background:var(--green-soft);color:var(--green)}.warn{background:var(--amber-soft);color:var(--amber)}.fail,.rejected,.error{background:var(--red-soft);color:var(--red)}.nothing_new,.running{background:#eef1f5;color:var(--muted)}
+.neg{color:var(--red)}.muted{color:var(--muted)}.small{font-size:12px}
+.section{display:none}.section.on{display:block}
+h2{font-size:18px;margin-bottom:10px}h3{font-size:15px;margin-bottom:8px}
+.flow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin-bottom:16px}
+.flow .st{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.flow .st b{font-family:"Space Grotesk"}.flow .arrow{align-self:center;color:var(--teal);font-size:20px}
+.modal{position:fixed;inset:0;background:rgba(15,37,64,.45);display:none;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:10}
+.modal.on{display:flex}.modal .box{background:#fff;border-radius:12px;max-width:980px;width:100%;padding:20px}
+.lin{border-left:3px solid var(--teal);padding:6px 0 6px 12px;margin:10px 0}
+code,pre{font-family:ui-monospace,Menlo,monospace;font-size:12px}pre{word-break:break-all;background:#f6f8fa;padding:8px;border-radius:6px;white-space:pre-wrap;margin:6px 0}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--navy);color:#fff;padding:12px 16px;border-radius:9px;max-width:420px;display:none;z-index:20}
+canvas{max-width:100%}
+@media (max-width:640px){header,nav,main,.banner{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Blanc <span>Freight</span></div>
+  <div class="sub">Freight profitability pipeline · a Blanc Data demonstration</div>
+  <div style="margin-left:auto" class="sub" id="asof"></div>
+</header>
+<div class="banner">Demonstration only. Every company, vehicle, rate, price and figure here is synthetic, generated by the app. Results are not from any real client.</div>
+<nav id="nav">
+  <button data-s="overview" class="on">Overview</button>
+  <button data-s="profit">Profitability</button>
+  <button data-s="ships">Shipments and lineage</button>
+  <button data-s="pipeline">Pipeline runs</button>
+  <button data-s="quality">Data quality</button>
+  <button data-s="defs">Definitions</button>
+</nav>
+<main>
+  <div class="toolbar" id="filters">
+    <select id="f-customer"><option value="">All customers</option></select>
+    <select id="f-route"><option value="">All routes</option></select>
+    <select id="f-vehicle"><option value="">All vehicles</option></select>
+    <input type="date" id="f-start" aria-label="From"> <input type="date" id="f-end" aria-label="To">
+    <button class="btn alt" id="f-clear">Clear filters</button>
+  </div>
+
+  <section class="section on" id="s-overview">
+    <div class="kpis" id="kpis"></div>
+    <div class="row">
+      <div class="card grow" style="flex:2"><h3>Daily revenue, cost and margin</h3><canvas id="c-daily" height="120"></canvas></div>
+      <div class="card grow"><h3>Where the money goes</h3><canvas id="c-cost" height="220"></canvas></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Least profitable customer lanes</h3><div id="worst-lanes"></div></div>
+  </section>
+
+  <section class="section" id="s-profit">
+    <div class="toolbar"><span class="muted">Group by</span>
+      <select id="p-dim"><option value="lane">Customer lane</option><option value="route">Route</option><option value="customer">Customer</option><option value="vehicle">Vehicle</option><option value="month">Month</option></select>
+    </div>
+    <div class="card"><canvas id="c-profit" height="110"></canvas></div>
+    <div class="card" style="margin-top:16px"><div class="tablewrap" id="profit-table"></div></div>
+  </section>
+
+  <section class="section" id="s-ships">
+    <div class="toolbar"><input id="s-q" placeholder="Search shipment ref, e.g. SH261005" style="min-width:260px">
+      <select id="s-sort"><option value="margin_pct">Lowest margin % first</option><option value="booking_date">Newest first</option><option value="revenue">Highest revenue first</option></select>
+      <span class="muted small">Click a shipment to trace its numbers back to the source files.</span></div>
+    <div class="card"><div class="tablewrap" id="ships-table"></div></div>
+  </section>
+
+  <section class="section" id="s-pipeline">
+    <div class="flow">
+      <div class="st"><b>Landing</b><div class="small muted">Nightly CSV and Excel exports from bookings, fuel cards, warehouse and rate cards</div></div><div class="arrow">→</div>
+      <div class="st"><b>Bronze</b><div class="small muted">Every row stored exactly as received, with file and row number</div></div><div class="arrow">→</div>
+      <div class="st"><b>Silver</b><div class="small muted">Typed, cleaned, de-duplicated. Broken rows quarantined with a reason</div></div><div class="arrow">→</div>
+      <div class="st"><b>Gold</b><div class="small muted">Profit per shipment. Published only if every blocking check passes</div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>Run the next night's load</h3>
+      <p class="muted small" style="margin:0 0 10px">Generates the next night's export files, then runs ingest, cleaning, gold build and checks. The bad batch has a renamed column and a high share of broken rows, so the checks should reject it and leave the dashboard on the last good data.</p>
+      <button class="btn" id="run-clean">Run next night (clean)</button>
+      <button class="btn danger" id="run-bad">Run next night (bad batch)</button>
+      <button class="btn alt" id="run-reset">Reset demo</button>
+      <span class="small muted" id="next-info"></span>
+    </div>
+    <div class="row">
+      <div class="card grow"><h3>Runs</h3><div class="tablewrap" id="runs-table"></div></div>
+      <div class="card grow" style="flex:1.4"><h3 id="run-title">Run detail</h3><div id="run-detail" class="muted">Select a run.</div></div>
+    </div>
+  </section>
+
+  <section class="section" id="s-quality">
+    <div class="row">
+      <div class="card grow"><h3>Quarantined rows by rule</h3><div id="q-summary"></div><p class="small muted">Quarantined rows are kept, not deleted. They are listed against the run that is currently published.</p></div>
+      <div class="card grow" style="flex:2"><h3>Quarantined rows</h3><div class="toolbar"><select id="q-source"><option value="">All sources</option><option>bookings</option><option>fuel</option><option>warehouse</option><option>rates</option></select></div><div class="tablewrap" id="q-table"></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="s-defs">
+    <div class="row">
+      <div class="card grow"><h3>One agreed definition per number</h3><div id="defs"></div></div>
+      <div class="card grow"><h3>Reference data and assumptions</h3><p class="small muted">Synthetic values used to generate and cost the demo data. Fuel prices and exchange rates are fixed illustrative assumptions, not market data.</p><div id="assump"></div></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="m-title">Lineage</h2><button class="btn alt" id="m-close">Close</button></div><div id="m-body"></div></div></div>
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

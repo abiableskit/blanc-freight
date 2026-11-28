@@ -1,0 +1,11 @@
+# Render Blueprint: one free web service. No database is needed for the demo:
+# with no DATABASE_URL the app uses SQLite on the service's own disk and rebuilds the
+# synthetic history on start (about a second). Free services have no persistent disk,
+# so a restart returns the demo to its seeded state. To keep state, add a DATABASE_URL
+# pointing at PostgreSQL (a separate schema or database on an existing instance is fine).
+services:
+  - type: web
+    name: blanc-freight
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
